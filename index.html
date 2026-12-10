@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Lead Finders — Lead Request</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold: #ffbf43;
+        --gold-light: #ffd166;
+        --blue: #47b9ff;
+        --dark: #06152e;
+        --dark2: #0a1d39;
+        --dark3: #102749;
+        --border: rgba(91, 153, 222, 0.24);
+        --text: #f4f7ff;
+        --muted: #a5b4ca;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background:
+          radial-gradient(
+            circle at 88% 0%,
+            rgba(25, 119, 242, 0.16) 0%,
+            transparent 30%
+          ),
+          var(--dark);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-weight: 400;
+        min-height: 100vh;
+      }
+
+      /* Noise texture overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.6;
+      }
+
+      header {
+        position: relative;
+        z-index: 1;
+        border-bottom: 1px solid var(--border);
+        padding: 32px 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 191, 67, 0.07) 0%,
+          transparent 100%
+        );
+      }
+
+      .logo-block {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .logo-main {
+        font-family: "DM Sans", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--gold);
+        line-height: 1.1;
+      }
+      .logo-sub {
+        font-size: 9px;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .header-badge {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--gold);
+        border: 1px solid var(--border);
+        padding: 6px 14px;
+        border-radius: 999px;
+      }
+
+      .hero {
+        position: relative;
+        z-index: 1;
+        padding: 56px 48px 32px;
+        max-width: 900px;
+      }
+
+      .hero h1 {
+        font-family: "DM Sans", sans-serif;
+        font-size: clamp(42px, 6.4vw, 72px);
+        font-weight: 700;
+        letter-spacing: -2px;
+        line-height: 1.02;
+        color: #fff;
+      }
+      .hero h1 span {
+        color: var(--gold);
+      }
+
+      .hero p {
+        margin-top: 18px;
+        font-size: 15px;
+        color: var(--muted);
+        max-width: 520px;
+        line-height: 1.7;
+      }
+
+      .form-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 48px 80px;
+      }
+
+      /* ---- Agent Info ---- */
+      .agent-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 40px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-group.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-size: 10px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 600;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="number"],
+      select,
+      textarea {
+        background: var(--dark3);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 16px;
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s,
+          background 0.2s;
+        width: 100%;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--gold);
+        background: rgba(255, 191, 67, 0.04);
+        box-shadow: 0 0 0 3px rgba(255, 191, 67, 0.12);
+      }
+
+      select option {
+        background: var(--dark3);
+      }
+
+      /* ---- Section Titles ---- */
+      .section-title {
+        font-family: "DM Sans", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        color: var(--gold);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+        margin: 40px 0 24px;
+      }
+
+      /* ---- Category Cards ---- */
+      .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 16px;
+        margin-bottom: 8px;
+      }
+
+      .cat-card {
+        background: var(--dark2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+
+      .cat-card:hover {
+        border-color: rgba(71, 185, 255, 0.55);
+      }
+
+      .cat-card.active {
+        border-color: var(--gold);
+        background: rgba(255, 191, 67, 0.05);
+      }
+
+      .cat-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .cat-check {
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid var(--border);
+        border-radius: 2px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+        font-size: 12px;
+      }
+
+      .cat-card.active .cat-check {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #06152e;
+      }
+
+      .cat-name {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: var(--text);
+      }
+
+      .cat-body {
+        padding: 0 16px 16px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .cat-card.active .cat-body {
+        display: flex;
+      }
+
+      .cat-divider {
+        height: 1px;
+        background: var(--border);
+        margin-bottom: 6px;
+      }
+
+      /* Lead Type chips */
+      .chip-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        padding: 5px 12px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        cursor: pointer;
+        color: var(--muted);
+        transition: all 0.15s;
+        user-select: none;
+      }
+
+      .chip:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .chip.selected {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #06152e;
+        font-weight: 600;
+      }
+
+      /* Range inputs */
+      .range-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .range-label {
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      /* Sub-checkboxes */
+      .sub-check-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .sub-chip {
+        font-size: 11px;
+        padding: 4px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 3px;
+        cursor: pointer;
+        color: var(--muted);
+        transition: all 0.15s;
+        user-select: none;
+      }
+
+      .sub-chip:hover {
+        color: var(--text);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+      .sub-chip.selected {
+        color: var(--blue);
+        border-color: var(--blue);
+        background: rgba(71, 185, 255, 0.1);
+      }
+
+      /* ---- Submit ---- */
+      .submit-area {
+        margin-top: 48px;
+        border-top: 1px solid var(--border);
+        padding-top: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .submit-note {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .submit-note a {
+        color: var(--gold);
+        text-decoration: none;
+      }
+
+      .btn-submit {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--gold);
+        color: #06152e;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        padding: 16px 40px;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+        align-self: flex-start;
+      }
+
+      .btn-submit:hover {
+        background: var(--gold-light);
+        transform: translateY(-1px);
+      }
+      .btn-submit:active {
+        transform: translateY(0);
+      }
+      .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-submit svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      /* ---- Toast ---- */
+      #toast {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 14px 24px;
+        border-radius: 4px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #toast.success {
+        background: var(--gold);
+        color: #06152e;
+      }
+      #toast.error {
+        background: #e05555;
+        color: #fff;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+
+      /* ---- Overlay ---- */
+      #loadingOverlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 998;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+      }
+      #loadingOverlay.show {
+        display: flex;
+      }
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 191, 67, 0.22);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loading-text {
+        font-family: "DM Sans", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--gold);
+      }
+
+      @media (max-width: 640px) {
+        header {
+          gap: 12px;
+        }
+        .logo-main {
+          font-size: 17px;
+          letter-spacing: 1px;
+          white-space: nowrap;
+        }
+        .logo-sub {
+          font-size: 8px;
+          letter-spacing: 1px;
+          white-space: nowrap;
+        }
+        .header-badge {
+          font-size: 9px;
+          letter-spacing: 1px;
+          padding: 6px 10px;
+          white-space: nowrap;
+        }
+        header,
+        .hero,
+        .form-wrap {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .agent-grid {
+          grid-template-columns: 1fr;
+        }
+        .category-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding-top: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo-block">
+        <div class="logo-main">AI LEAD FINDERS</div>
+        <div class="logo-sub">AI-Powered Lead Prospecting</div>
+      </div>
+      <div class="header-badge">Lead Request Portal</div>
+    </header>
+
+    <div class="hero">
+      <h1>BUILD YOUR<br /><span>LEAD ORDER</span></h1>
+      <p>
+        Select the categories and filters below to customize your monthly lead
+        package. Your request will be sent directly to our team for processing.
+      </p>
+    </div>
+
+    <div class="form-wrap">
+      <!-- Agent Info -->
+      <div class="section-title">Agent Information</div>
+      <div class="agent-grid">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="agentName" placeholder="Jane Smith" required />
+        </div>
+        <div class="field-group">
+          <label>Email Address</label>
+          <input
+            type="email"
+            id="agentEmail"
+            placeholder="jane@brokerage.com"
+            required
+          />
+        </div>
+        <div class="field-group">
+          <label>Phone Number</label>
+          <input type="tel" id="agentPhone" placeholder="(555) 000-0000" />
+        </div>
+        <div class="field-group">
+          <label>Brokerage / Company</label>
+          <input type="text" id="agentBrokerage" placeholder="RE/MAX Select" />
+        </div>
+        <div class="field-group full">
+          <label>Target Area — City or Zip Codes</label>
+          <input
+            type="text"
+            id="targetArea"
+            placeholder="e.g. Elizabeth, NJ or zip codes 07201, 07202, 07208"
+          />
+        </div>
+      </div>
+
+      <!-- Lead Categories -->
+      <div class="section-title">Select Lead Categories</div>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 24px">
+        Click a category to expand and customize your filters. Only selected
+        categories will be included in your order.
+      </p>
+
+      <div class="category-grid" id="catGrid">
+        <!-- 1. Lead Types -->
+        <div class="cat-card" id="cat-leadtypes">
+          <div class="cat-header" onclick="toggleCat('cat-leadtypes')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Lead Types</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="chip-grid" id="chips-leadtypes">
+              <div class="chip" onclick="toggleChip(this)">Absentee Owners</div>
+              <div class="chip" onclick="toggleChip(this)">Active Listing</div>
+              <div class="chip" onclick="toggleChip(this)">Cash Buyers</div>
+              <div class="chip" onclick="toggleChip(this)">Delinquent Tax</div>
+              <div class="chip" onclick="toggleChip(this)">
+                Free &amp; Clear
+              </div>
+              <div class="chip" onclick="toggleChip(this)">High Equity</div>
+              <div class="chip" onclick="toggleChip(this)">Low Equity</div>
+              <div class="chip" onclick="toggleChip(this)">Upside Down</div>
+              <div class="chip" onclick="toggleChip(this)">
+                Pre-Foreclosures
+              </div>
+              <div class="chip" onclick="toggleChip(this)">Vacancy</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Property Price & Valuations -->
+        <div class="cat-card" id="cat-price">
+          <div class="cat-header" onclick="toggleCat('cat-price')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Property Price &amp; Valuations</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="range-label">Property Value ($)</div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input
+                  type="number"
+                  placeholder="e.g. 100000"
+                  id="propValMin"
+                />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input
+                  type="number"
+                  placeholder="e.g. 500000"
+                  id="propValMax"
+                />
+              </div>
+            </div>
+            <div class="range-label" style="margin-top: 8px">
+              Rental Value ($)
+            </div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="e.g. 1500" id="rentValMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="e.g. 4000" id="rentValMax" />
+              </div>
+            </div>
+            <div class="range-label" style="margin-top: 8px">
+              Profit Potential ($)
+            </div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="e.g. 20000" id="profitMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="e.g. 150000" id="profitMax" />
+              </div>
+            </div>
+            <div class="range-label" style="margin-top: 8px">
+              Listing Price ($)
+            </div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="" id="listPriceMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="" id="listPriceMax" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Features -->
+        <div class="cat-card" id="cat-features">
+          <div class="cat-header" onclick="toggleCat('cat-features')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Property Features</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="range-label">Bedrooms</div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="1" id="bedMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="6" id="bedMax" />
+              </div>
+            </div>
+            <div class="range-label" style="margin-top: 8px">Bathrooms</div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="1" id="bathMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="4" id="bathMax" />
+              </div>
+            </div>
+            <div class="range-label" style="margin-top: 8px">
+              Living Area (sq ft)
+            </div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="800" id="sqftMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="5000" id="sqftMax" />
+              </div>
+            </div>
+            <div class="range-label" style="margin-top: 8px">Year Built</div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">From</div>
+                <input type="number" placeholder="1950" id="yrMin" />
+              </div>
+              <div>
+                <div class="range-label">To</div>
+                <input type="number" placeholder="2024" id="yrMax" />
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Additional</div>
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">Has HOA</div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Single Story
+                </div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Multi-Story
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Zoning Code (optional)</div>
+              <input
+                type="text"
+                placeholder="e.g. R-2, C-1, MX"
+                id="zoningCode"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Ownership -->
+        <div class="cat-card" id="cat-ownership">
+          <div class="cat-header" onclick="toggleCat('cat-ownership')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Ownership</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="range-label">Owner Type</div>
+            <div class="sub-check-grid">
+              <div class="sub-chip" onclick="toggleSub(this)">Individual</div>
+              <div class="sub-chip" onclick="toggleSub(this)">
+                Business / LLC
+              </div>
+              <div class="sub-chip" onclick="toggleSub(this)">Trust</div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Occupancy</div>
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Owner Occupied
+                </div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Absentee — In State
+                </div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Absentee — Out of State
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Ownership Length (years)</div>
+              <div class="range-row">
+                <div>
+                  <div class="range-label">Min</div>
+                  <input type="number" placeholder="2" id="ownLenMin" />
+                </div>
+                <div>
+                  <div class="range-label">Max</div>
+                  <input type="number" placeholder="30" id="ownLenMax" />
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Original Owner
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Mortgage -->
+        <div class="cat-card" id="cat-mortgage">
+          <div class="cat-header" onclick="toggleCat('cat-mortgage')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Mortgage &amp; Equity</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="range-label">Equity %</div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="20" id="eqMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="100" id="eqMax" />
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Loan To Value %</div>
+              <div class="range-row">
+                <div>
+                  <div class="range-label">Min</div>
+                  <input type="number" placeholder="0" id="ltvMin" />
+                </div>
+                <div>
+                  <div class="range-label">Max</div>
+                  <input type="number" placeholder="80" id="ltvMax" />
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Loan Type</div>
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Conventional
+                </div>
+                <div class="sub-chip" onclick="toggleSub(this)">FHA</div>
+                <div class="sub-chip" onclick="toggleSub(this)">VA</div>
+                <div class="sub-chip" onclick="toggleSub(this)">Hard Money</div>
+                <div class="sub-chip" onclick="toggleSub(this)">Cash</div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Open Loans Count (Max)</div>
+              <input type="number" placeholder="e.g. 2" id="openLoans" />
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Finance Type</div>
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">Fixed Rate</div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Adjustable Rate
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Listings -->
+        <div class="cat-card" id="cat-listings">
+          <div class="cat-header" onclick="toggleCat('cat-listings')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Listing Activity</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="range-label">Days On Market</div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="0" id="domMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="180" id="domMax" />
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Listing Status</div>
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">Active</div>
+                <div class="sub-chip" onclick="toggleSub(this)">Pending</div>
+                <div class="sub-chip" onclick="toggleSub(this)">Expired</div>
+                <div class="sub-chip" onclick="toggleSub(this)">Withdrawn</div>
+                <div class="sub-chip" onclick="toggleSub(this)">Off Market</div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Photos</div>
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">Has Photos</div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Before &amp; After Photos
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Listing Keywords (optional)</div>
+              <input
+                type="text"
+                placeholder="e.g. motivated, estate sale, as-is"
+                id="listKeywords"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Previous Sales -->
+        <div class="cat-card" id="cat-sales">
+          <div class="cat-header" onclick="toggleCat('cat-sales')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Previous Sales</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="range-label">Last Sale Price ($)</div>
+            <div class="range-row">
+              <div>
+                <div class="range-label">Min</div>
+                <input type="number" placeholder="" id="salePriceMin" />
+              </div>
+              <div>
+                <div class="range-label">Max</div>
+                <input type="number" placeholder="" id="salePriceMax" />
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Transfer Type</div>
+              <div class="sub-check-grid">
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Standard Sale
+                </div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Intrafamily Transfer
+                </div>
+                <div class="sub-chip" onclick="toggleSub(this)">
+                  Double Closing
+                </div>
+              </div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Double Closing — Max Days Between</div>
+              <input type="number" placeholder="e.g. 30" id="doubleDays" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Foreclosures -->
+        <div class="cat-card" id="cat-foreclosure">
+          <div class="cat-header" onclick="toggleCat('cat-foreclosure')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Foreclosures</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="sub-check-grid">
+              <div class="sub-chip" onclick="toggleSub(this)">
+                Pre-Foreclosures
+              </div>
+              <div class="sub-chip" onclick="toggleSub(this)">
+                Auction Scheduled
+              </div>
+              <div class="sub-chip" onclick="toggleSub(this)">
+                Notice of Default
+              </div>
+              <div class="sub-chip" onclick="toggleSub(this)">Lis Pendens</div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">
+                Last Pre-Foreclosure Notice — Within (days)
+              </div>
+              <input type="number" placeholder="e.g. 90" id="preForeDays" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. Liens -->
+        <div class="cat-card" id="cat-liens">
+          <div class="cat-header" onclick="toggleCat('cat-liens')">
+            <div class="cat-check">✓</div>
+            <div class="cat-name">Liens</div>
+          </div>
+          <div class="cat-body">
+            <div class="cat-divider"></div>
+            <div class="range-label">Lien Types</div>
+            <div class="sub-check-grid">
+              <div class="sub-chip" onclick="toggleSub(this)">Tax Lien</div>
+              <div class="sub-chip" onclick="toggleSub(this)">
+                Mechanic's Lien
+              </div>
+              <div class="sub-chip" onclick="toggleSub(this)">HOA Lien</div>
+              <div class="sub-chip" onclick="toggleSub(this)">
+                Judgment Lien
+              </div>
+              <div class="sub-chip" onclick="toggleSub(this)">IRS Lien</div>
+            </div>
+            <div style="margin-top: 10px">
+              <div class="range-label">Last Lien Date — Within (days)</div>
+              <input type="number" placeholder="e.g. 365" id="lienDays" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /category-grid -->
+
+      <!-- Additional Notes -->
+      <div class="section-title" style="margin-top: 40px">Additional Notes</div>
+      <div class="field-group">
+        <label>Any other requirements or instructions</label>
+        <textarea
+          id="notes"
+          rows="4"
+          placeholder="e.g. Focus on 2–4 family properties, avoid properties with active MLS listings, etc."
+        ></textarea>
+      </div>
+
+      <!-- Submit -->
+      <div class="submit-area">
+        <div class="submit-note">
+          Your request will be emailed to
+          <a href="mailto:aileadfinders@gmail.com"
+            >aileadfinders@gmail.com</a
+          >.<br />
+          Subject line will be auto-formatted as:
+          <em>Lead request search for [Your Name] in [Target Area]</em>
+        </div>
+        <button class="btn-submit" onclick="submitForm()">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M22 2L11 13" />
+            <path d="M22 2L15 22 11 13 2 9l20-7z" />
+          </svg>
+          SUBMIT LEAD REQUEST
+        </button>
+      </div>
+    </div>
+    <!-- /form-wrap -->
+
+    <div id="loadingOverlay">
+      <div class="spinner"></div>
+      <div class="loading-text">Sending...</div>
+    </div>
+    <div id="toast"></div>
+
+    <script>
+      function toggleCat(id) {
+        const card = document.getElementById(id);
+        card.classList.toggle("active");
+      }
+
+      function toggleChip(el) {
+        el.classList.toggle("selected");
+      }
+
+      function toggleSub(el) {
+        el.classList.toggle("selected");
+      }
+
+      function getSelectedChips(containerId) {
+        return [
+          ...document.querySelectorAll(`#${containerId} .chip.selected`),
+        ].map((c) => c.textContent.trim());
+      }
+
+      function getSelectedSubs(cardId) {
+        return [
+          ...document.querySelectorAll(`#${cardId} .sub-chip.selected`),
+        ].map((c) => c.textContent.trim());
+      }
+
+      function val(id) {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      }
+
+      function buildEmailBody() {
+        const lines = [];
+        lines.push("LEAD REQUEST FORM");
+        lines.push("=================");
+        lines.push("");
+        lines.push("AGENT INFORMATION");
+        lines.push(`Name: ${val("agentName")}`);
+        lines.push(`Email: ${val("agentEmail")}`);
+        lines.push(`Phone: ${val("agentPhone")}`);
+        lines.push(`Brokerage: ${val("agentBrokerage")}`);
+        lines.push(`Target Area: ${val("targetArea")}`);
+        lines.push("");
+
+        const cats = [
+          {
+            id: "cat-leadtypes",
+            label: "LEAD TYPES",
+            chips: "chips-leadtypes",
+          },
+          {
+            id: "cat-price",
+            label: "PROPERTY PRICE & VALUATIONS",
+            custom: () => {
+              const f = [];
+              if (val("propValMin") || val("propValMax"))
+                f.push(
+                  `Property Value: $${val("propValMin")} – $${val("propValMax")}`,
+                );
+              if (val("rentValMin") || val("rentValMax"))
+                f.push(
+                  `Rental Value: $${val("rentValMin")} – $${val("rentValMax")}`,
+                );
+              if (val("profitMin") || val("profitMax"))
+                f.push(
+                  `Profit Potential: $${val("profitMin")} – $${val("profitMax")}`,
+                );
+              if (val("listPriceMin") || val("listPriceMax"))
+                f.push(
+                  `Listing Price: $${val("listPriceMin")} – $${val("listPriceMax")}`,
+                );
+              return f;
+            },
+          },
+          {
+            id: "cat-features",
+            label: "PROPERTY FEATURES",
+            custom: () => {
+              const f = [];
+              if (val("bedMin") || val("bedMax"))
+                f.push(`Bedrooms: ${val("bedMin")} – ${val("bedMax")}`);
+              if (val("bathMin") || val("bathMax"))
+                f.push(`Bathrooms: ${val("bathMin")} – ${val("bathMax")}`);
+              if (val("sqftMin") || val("sqftMax"))
+                f.push(
+                  `Living Area: ${val("sqftMin")} – ${val("sqftMax")} sqft`,
+                );
+              if (val("yrMin") || val("yrMax"))
+                f.push(`Year Built: ${val("yrMin")} – ${val("yrMax")}`);
+              if (val("zoningCode")) f.push(`Zoning: ${val("zoningCode")}`);
+              const subs = getSelectedSubs("cat-features");
+              if (subs.length) f.push(`Options: ${subs.join(", ")}`);
+              return f;
+            },
+          },
+          {
+            id: "cat-ownership",
+            label: "OWNERSHIP",
+            custom: () => {
+              const f = [];
+              const subs = getSelectedSubs("cat-ownership");
+              if (subs.length) f.push(subs.join(", "));
+              if (val("ownLenMin") || val("ownLenMax"))
+                f.push(
+                  `Ownership Length: ${val("ownLenMin")} – ${val("ownLenMax")} years`,
+                );
+              return f;
+            },
+          },
+          {
+            id: "cat-mortgage",
+            label: "MORTGAGE & EQUITY",
+            custom: () => {
+              const f = [];
+              if (val("eqMin") || val("eqMax"))
+                f.push(`Equity %: ${val("eqMin")} – ${val("eqMax")}%`);
+              if (val("ltvMin") || val("ltvMax"))
+                f.push(`LTV %: ${val("ltvMin")} – ${val("ltvMax")}%`);
+              if (val("openLoans"))
+                f.push(`Open Loans Max: ${val("openLoans")}`);
+              const subs = getSelectedSubs("cat-mortgage");
+              if (subs.length) f.push(subs.join(", "));
+              return f;
+            },
+          },
+          {
+            id: "cat-listings",
+            label: "LISTING ACTIVITY",
+            custom: () => {
+              const f = [];
+              if (val("domMin") || val("domMax"))
+                f.push(`Days On Market: ${val("domMin")} – ${val("domMax")}`);
+              if (val("listKeywords"))
+                f.push(`Keywords: ${val("listKeywords")}`);
+              const subs = getSelectedSubs("cat-listings");
+              if (subs.length) f.push(subs.join(", "));
+              return f;
+            },
+          },
+          {
+            id: "cat-sales",
+            label: "PREVIOUS SALES",
+            custom: () => {
+              const f = [];
+              if (val("salePriceMin") || val("salePriceMax"))
+                f.push(
+                  `Last Sale Price: $${val("salePriceMin")} – $${val("salePriceMax")}`,
+                );
+              if (val("doubleDays"))
+                f.push(`Double Closing Max Days: ${val("doubleDays")}`);
+              const subs = getSelectedSubs("cat-sales");
+              if (subs.length) f.push(subs.join(", "));
+              return f;
+            },
+          },
+          {
+            id: "cat-foreclosure",
+            label: "FORECLOSURES",
+            custom: () => {
+              const f = [];
+              const subs = getSelectedSubs("cat-foreclosure");
+              if (subs.length) f.push(subs.join(", "));
+              if (val("preForeDays"))
+                f.push(`Within last ${val("preForeDays")} days`);
+              return f;
+            },
+          },
+          {
+            id: "cat-liens",
+            label: "LIENS",
+            custom: () => {
+              const f = [];
+              const subs = getSelectedSubs("cat-liens");
+              if (subs.length) f.push(subs.join(", "));
+              if (val("lienDays"))
+                f.push(`Within last ${val("lienDays")} days`);
+              return f;
+            },
+          },
+        ];
+
+        cats.forEach((cat) => {
+          const card = document.getElementById(cat.id);
+          if (!card.classList.contains("active")) return;
+          lines.push(`--- ${cat.label} ---`);
+          if (cat.chips) {
+            const selected = getSelectedChips(cat.chips);
+            if (selected.length) lines.push(selected.join(", "));
+          }
+          if (cat.custom) {
+            const items = cat.custom();
+            items.forEach((i) => lines.push(i));
+          }
+          lines.push("");
+        });
+
+        if (val("notes")) {
+          lines.push("--- ADDITIONAL NOTES ---");
+          lines.push(val("notes"));
+        }
+
+        return lines.join("\n");
+      }
+
+      function showToast(msg, type) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `show ${type}`;
+        setTimeout(() => (toast.className = ""), 4000);
+      }
+
+      function submitForm() {
+        const name = val("agentName");
+        const area = val("targetArea");
+        const email = val("agentEmail");
+
+        if (!name || !email || !area) {
+          alert(
+            "Please fill in your Name, Email, and Target Area before submitting.",
+          );
+          return;
+        }
+
+        const overlay = document.getElementById("loadingOverlay");
+        const btn = document.querySelector(".btn-submit");
+        overlay.classList.add("show");
+        btn.disabled = true;
+
+        const subject = `Lead request search for ${name} in ${area}`;
+        const message = buildEmailBody();
+
+        const formValues = Object.fromEntries(
+          [
+            ...document.querySelectorAll(
+              "input[id], textarea[id], select[id]",
+            ),
+          ].map((field) => [field.id, field.value]),
+        );
+        formValues._subject = subject;
+        formValues._captcha = "false";
+        formValues._replyto = email;
+        formValues.message = message;
+
+        fetch("https://formsubmit.co/ajax/aileadfinders@gmail.com", {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+          },
+          body: new URLSearchParams(formValues),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            overlay.classList.remove("show");
+            btn.disabled = false;
+            if (result.success === "true" || result.success === true) {
+              showToast("✓ Request sent successfully!", "success");
+            } else {
+              showToast("✗ Failed to send. Please try again.", "error");
+            }
+          })
+          .catch((err) => {
+            overlay.classList.remove("show");
+            btn.disabled = false;
+            showToast("✗ Failed to send. Please try again.", "error");
+            console.error(err);
+          });
+      }
+    </script>
+  </body>
+</html>
