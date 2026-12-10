@@ -1260,14 +1260,20 @@
         return lines.join("\n");
       }
 
-      function showToast(msg, type) {
+      let toastTimer = null;
+      function showToast(msg, type, ms = 4000) {
         const toast = document.getElementById("toast");
         toast.textContent = msg;
         toast.className = `show ${type}`;
-        setTimeout(() => (toast.className = ""), 4000);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toast.className = ""), ms);
       }
 
+      let isSubmitting = false;
+
       function submitForm() {
+        if (isSubmitting) return; // block double clicks / duplicate leads
+
         const name = val("agentName");
         const area = val("targetArea");
         const email = val("agentEmail");
@@ -1279,10 +1285,8 @@
           return;
         }
 
-        const overlay = document.getElementById("loadingOverlay");
         const btn = document.querySelector(".btn-submit");
-        overlay.classList.add("show");
-        btn.disabled = true;
+        const btnHTML = btn.innerHTML;
 
         const subject = `Lead request search for ${name} in ${area}`;
         const message = buildEmailBody();
@@ -1299,27 +1303,46 @@
         formValues._replyto = email;
         formValues.message = message;
 
+        // Instant confirmation: the visitor does not wait on FormSubmit,
+        // which can take 60-90s to respond. Sending continues in the background.
+        isSubmitting = true;
+        btn.disabled = true;
+        btn.textContent = "✓ Request Received";
+        showToast(
+          "✓ Request received! Our team will contact you shortly.",
+          "success",
+          8000,
+        );
+
         fetch("https://formsubmit.co/ajax/aileadfinders@gmail.com", {
           method: "POST",
           headers: {
             Accept: "application/json",
           },
           body: new URLSearchParams(formValues),
+          keepalive: true, // keep sending even if the visitor closes the tab
         })
           .then((response) => response.json())
           .then((result) => {
-            overlay.classList.remove("show");
-            btn.disabled = false;
             if (result.success === "true" || result.success === true) {
-              showToast("✓ Request sent successfully!", "success");
+              // Sent: clear the text fields; button stays locked to prevent duplicates
+              document
+                .querySelectorAll(".form-wrap input, .form-wrap textarea")
+                .forEach((el) => (el.value = ""));
             } else {
-              showToast("✗ Failed to send. Please try again.", "error");
+              throw new Error("FormSubmit returned success=false");
             }
           })
           .catch((err) => {
-            overlay.classList.remove("show");
+            // Only shown if the background send fails; the form is still filled in
+            isSubmitting = false;
             btn.disabled = false;
-            showToast("✗ Failed to send. Please try again.", "error");
+            btn.innerHTML = btnHTML;
+            showToast(
+              "✗ We couldn't send your request. Please click Submit again.",
+              "error",
+              8000,
+            );
             console.error(err);
           });
       }
