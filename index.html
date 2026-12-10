@@ -1269,6 +1269,24 @@
         toastTimer = setTimeout(() => (toast.className = ""), ms);
       }
 
+      // GoHighLevel inbound webhook (Velocity sub-account workflow "Lead Request Portal")
+      const GHL_WEBHOOK_URL =
+        "https://services.leadconnectorhq.com/hooks/tWp3vWZJMincYC1pCD3y/webhook-trigger/572de2da-f94a-4e59-953c-12cb4b518457";
+
+      function sendToGHL(payload) {
+        if (!GHL_WEBHOOK_URL) return;
+        try {
+          fetch(GHL_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            keepalive: true,
+            body: new URLSearchParams(payload),
+          }).catch((e) => console.error("GHL webhook", e));
+        } catch (e) {
+          console.error("GHL webhook", e);
+        }
+      }
+
       let isSubmitting = false;
 
       function submitForm() {
@@ -1314,6 +1332,22 @@
           8000,
         );
 
+        // 1) PRIMARY: GoHighLevel inbound webhook (instant -> contact + alerts + auto-reply)
+        sendToGHL({
+          full_name: name,
+          first_name: name.split(" ")[0],
+          last_name: name.split(" ").slice(1).join(" "),
+          email: email,
+          phone: val("agentPhone"),
+          company_name: val("agentBrokerage"),
+          target_area: area,
+          lead_types: getSelectedChips("chips-leadtypes").join(", "),
+          notes: val("notes"),
+          request_summary: message,
+          source: "Lead Request Portal (ai-realtor-leads.vercel.app)",
+        });
+
+        // 2) BACKUP: FormSubmit email to aileadfinders@gmail.com
         fetch("https://formsubmit.co/ajax/aileadfinders@gmail.com", {
           method: "POST",
           headers: {
