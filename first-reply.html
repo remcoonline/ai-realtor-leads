@@ -8,6 +8,7 @@
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;900&display=swap" rel="stylesheet">
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
 <style>
 :root{--navy:#000723;--panel:#0A1A44;--line:#1C3A7A;--cyan:#38D6FF;--gold:#FCBF49;--ink:#1A1200;--text:#fff;--muted:#B4C4EE}
 *{box-sizing:border-box;margin:0}
@@ -49,6 +50,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .call a.go{display:flex;align-items:center;justify-content:center;text-decoration:none;max-width:420px;margin:auto}
 footer{border-top:1px solid var(--line);padding:20px;text-align:center;font-size:14px;color:var(--muted)}
 @media(min-width:860px){.hero{grid-template-columns:1.1fr .9fr;align-items:center;gap:56px;padding-top:24px}.kit ol{grid-template-columns:1fr 1fr}}
+/* ?embed=1: shown inside aileadfinders.com, which has its own header and footer */
+.embed body{min-height:0;overflow:hidden}.embed .brand,.embed footer{display:none}.embed header{justify-content:flex-end;padding-top:8px}.embed main{padding-bottom:24px}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style>
 </head>
@@ -135,7 +138,9 @@ function draw() {
   }));
 }
 document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; draw(); });
-function showKit() { $('#hero').hidden = true; $('#kit').hidden = false; $('#kit').focus({preventScroll: true}); scrollTo(0, 0); }
+const embedded = document.documentElement.classList.contains('embed') && parent !== window;
+const tell = m => embedded && parent.postMessage(m, '*'); // page height and view only, never form data
+function showKit() { $('#hero').hidden = true; $('#kit').hidden = false; $('#kit').focus({preventScroll: true}); scrollTo(0, 0); tell({type: 'frk:view', view: 'kit'}); }
 form.onsubmit = async e => {
   e.preventDefault(); if (btn.disabled) return;
   const d = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()])), sms = form.sms.checked;
@@ -156,6 +161,10 @@ form.onsubmit = async e => {
   btn.disabled = false; btn.textContent = T[lang].cta;
 };
 draw();
+if (embedded) {
+  document.querySelectorAll('a[href^="http"]:not([target]), a[href^="tel"]').forEach(a => a.target = '_top');
+  new ResizeObserver(() => tell({type: 'frk:height', height: Math.ceil(document.body.getBoundingClientRect().height)})).observe(document.body);
+}
 </script>
 </body>
 </html>
