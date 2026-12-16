@@ -6,3 +6,10 @@ Static lead-order form for realtors (moved from Replit to Vercel, Dec 2026).
 - Submissions POST to FormSubmit → aileadfinders@gmail.com
 - Hosting: Vercel (team `aileadfinders`), framework preset **Other**, no build command
 - Every push to `main` auto-deploys
+
+## Get Started page (sales + upsell flow)
+
+- `get-started.html` -> https://ai-realtor-leads.vercel.app/get-started
+- Four screens in one file: start ($300 setup), offer ($197), lite ($79), done ($250/month + setup call)
+- Add Square and calendar links in the `CONFIG` block at the top of the file
+- Click through without links: add `?preview=1`
