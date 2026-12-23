@@ -13,3 +13,8 @@ Static lead-order form for realtors (moved from Replit to Vercel, Dec 2026).
 - Four screens in one file: start ($300 setup), offer ($197), lite ($79), done ($250/month + setup call)
 - Add Square and calendar links in the `CONFIG` block at the top of the file
 - Click through without links: add `?preview=1`
+
+## Homepage animation (`brain-flow.js`)
+The aileadfinders.com homepage loads this file from its Footer Tracking code:
+`<script src="https://ai-realtor-leads.vercel.app/brain-flow.js" defer></script>`
+Edit this file to change the animation. Delete that line on the site to remove it.
