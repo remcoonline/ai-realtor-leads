@@ -23,3 +23,8 @@ Edit this file to change the animation. Delete that line on the site to remove i
 - https://ai-realtor-leads.vercel.app/property-research
 - Address bar looks up any New Jersey lot in the state parcel file; the city search covers Elizabeth lots saved in `parcels.csv`.
 - Plan layouts, costs and formulas are in `model.js`. Hidden from search engines (`noindex`), but anyone with the link can open it.
+
+## Daily adjuster exam (`exam/`)
+- https://ai-realtor-leads.vercel.app/exam (each person has a personal `?p=` code in their email link)
+- 10 new questions a day, plus up to 2 missed ones. Questions are in `exam/questions.js`. Hidden from search engines (`noindex`).
+- Finishing posts the score to the Zapier workflow "NJ Adjuster Exam - Save Score" (Google Sheet). A second workflow emails the link at 8:05 AM and flags anyone late for a GoHighLevel text at 2:05 PM.
