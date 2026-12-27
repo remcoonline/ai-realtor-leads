@@ -155,7 +155,7 @@ function facts(){const p=CUR;$('block').hidden=!p.main;if(p.main){Object.keys(ke
 function head(){const a=A(),R=S.map(s=>[s,run(s,a,lot(),0).land]).filter(x=>!x[0].reno||+$('bldg').value>0).sort((x,y)=>y[1]-x[1]),[b,v]=R[0],P=price();
  $('ttl').textContent=!P?`${CUR.name}: add a price to test it`:v>=P?`${CUR.name} could work at ${M(P)}`:v>0?`${CUR.name} does not work at ${M(P)}`:`${CUR.name}: every plan loses money`;
  $('lead').textContent=`Best option tested: ${b.n.toLowerCase()}. It supports ${v>0?'up to '+M(v):'no land price at all'} in the ${{low:'cautious',base:'base',high:'optimistic'}[kase]} case.`+(+$('bldg').value>0?'':' Add the existing building size below to test keeping it.')+' Zoning is not checked.'}
-$('price').value=CUR.price||'';$('lot').value=CUR.lot||'';$('bldg').value=CUR.bldg||'';fill();
+$('price').value=CUR.price||'';$('lot').value=CUR.lot||'';$('bldg').value=CUR.bldg||'';fill();if(!CUR.bldg)$('s-retail').checked=true;
 const A=()=>{const a={...C[kase]};F.forEach(f=>{const v=+$(f).value;if(v>0)a[f]=v});return a};
 const cur=()=>S.find(s=>s.id==document.querySelector('[name=scen]:checked').value);
 // blocks: x, y, width, depth, bottom, height, kind, floors
@@ -229,7 +229,7 @@ async function go(){const me=++turn,say=t=>{if(me==turn)$('msg').textContent=t};
  if(me!=turn)return;const where=nice(q.town)+(q.guess?' (add a town to search elsewhere)':'');HITS=found.list;
  if(found.exact&&HITS.length==1){load(prop(HITS[0]));return}
  if(HITS.length){say(found.exact?'More than one lot matches. Pick one.':`No exact match in ${where}. These are the closest numbers on that street.`);$('hits').innerHTML=HITS.map((a,i)=>`<button type="button" data-i="${i}">${esc(nice(a.PROP_LOC))}, ${esc(nice(a.MUN_NAME))}<br><small style="color:inherit">${esc(KIND[a.PROP_CLASS]||a.PROP_CLASS)}</small></button>`).join('');return}
- say(err=='none'?'The state records could not be reached from this view. Elizabeth business and vacant lots still work here.':err=='shape'?'The state records answered in a form this page could not read. Try again.':err?'The live lookup did not go through. Allow Zapier if Claude asks, then try again.':`Nothing found in ${where}. Check the spelling and the town.`)}
+ say(err=='none'?'The state records could not be reached from this view. Elizabeth business and vacant lots still work here.':err=='shape'?'The state records answered in a form this page could not read. Try again.':err?'The live lookup did not go through. Allow Zapier if Claude asks, then try again.':`Nothing found in ${where}. Check the spelling and the town. The state file also misses some streets, such as Broad Street in Newark.`)}
 $('ff').onsubmit=e=>{e.preventDefault();go()};
 $('hits').onclick=e=>{const b=e.target.closest('[data-i]');if(b)load(prop(HITS[+b.dataset.i]))};
 $('seen').onclick=e=>{const b=e.target.closest('[data-i]');if(b)load([HOME,...SEEN][+b.dataset.i])};
