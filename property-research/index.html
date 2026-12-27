@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NJ property research</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="A real estate redevelopment calculator for New Jersey. Type any address to load its state tax record, then compare five development options in a 3D massing view, change rents, costs and price, and see the most you can pay. Opens on 425 North Broad Street, Elizabeth, with clickable maps of nearby and citywide underbuilt parcels. White and charcoal with cobalt blue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191d);--ink:light-dark(#1b1d21,#f3f4f6);--dim:light-dark(#555b65,#b3b9c3);--line:light-dark(#d5d8dd,#3a3e46);--soft:light-dark(#eceef1,#23262c);--blue:light-dark(#1f45e0,#8da6ff);--bad:light-dark(#c2221b,#ff8b80);--on:light-dark(#fff,#10131c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+section{padding:clamp(28px,4vw,56px) max(4vw,16px)}section>*{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 auto 12px}h2{font-size:clamp(25px,3vw,34px);line-height:1.1;margin:0 auto 10px}h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}section>p{max-width:1240px}section>p>span{display:block;max-width:68ch}a{color:var(--blue)}.soft{background:var(--soft)}.bad{color:var(--bad)}.good{color:var(--blue)}small{font-size:14px;color:var(--dim)}
+label{cursor:pointer}input:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick label{position:relative}.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.pick span{display:grid;align-items:center;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}.pick input:checked+span{background:var(--blue);border-color:var(--blue);color:var(--on);font-weight:700}.pick input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center;margin-top:20px}
+#mass{display:block;width:100%;height:auto;background:var(--soft);border-radius:8px}
+#out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 0}#out dt{color:var(--dim);font-size:15px}#out dd{margin:0;font-size:clamp(23px,3vw,34px);font-weight:700;line-height:1.1}
+#out div:first-child{grid-column:1/-1}#out div:first-child dd{font-size:clamp(38px,6vw,62px)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+#find{background:var(--ink);color:var(--bg);padding-block:18px}#find form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;max-width:1240px;margin:auto}#find label{grid-column:1/-1;font-weight:700}
+#addr{width:100%;min-height:52px;padding:8px 14px;font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:0;border-radius:6px}#find button{background:light-dark(#8da6ff,#1f45e0);color:light-dark(#10131c,#fff)}
+#msg{margin:10px auto 0}#msg:empty{display:none}#hits,#seen{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#hits:empty,#seen:empty{display:none}#hits button,#seen button{font-weight:400;text-align:left;background:none;color:inherit;border:2px solid currentColor}#seen button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:700}
+</style>
+<section id="find"><form id="ff"><label for="addr">Check any New Jersey property</label><input id="addr" type="search" autocomplete="off" enterkeyhint="search" placeholder="Street address, town"><button>Check it</button></form><p id="msg" role="status">Search any address, or browse all Elizabeth lots <a href="#search" style="color:inherit">in the city search</a>.</p><div id="hits"></div><div id="seen" aria-label="Properties you checked"></div></section>
+<section>
+<h1 id="ttl">425 N Broad is badly underbuilt, but tearing it down does not pay yet</h1>
+<p><span id="lead">By its recorded size, the building uses about 13% of a three-story envelope. At today's rents and building costs, keeping it and re-renting it beats every new building tested. Even that supports about $2.1 million, not the $3.38 million tax-based value.</span></p>
+<div class="pick" id="scen" role="radiogroup" aria-label="Development option"></div>
+<div class="hero"><svg id="mass" viewBox="0 0 560 420" role="img" aria-label="Three-dimensional sketch of the chosen building on the lot"></svg>
+<div><h3 id="sn"></h3><p id="sd"></p><dl id="out"></dl></div></div>
+</section>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px auto}.ctl label{font-size:15px}.ctl input{display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:6px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:7px 0}.bar i{display:block;position:relative;height:26px;background:linear-gradient(var(--dim),var(--dim)) var(--z) 0/2px 100% no-repeat}.bar b{text-align:right}.bar u{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:3px}.bar u.neg{background:var(--bad)}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);cursor:pointer}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 6em}.bar i{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="soft">
+<h2>The most you can pay for the property</h2>
+<p><span>Worked backwards: finished value, minus selling costs, minus a 15% profit, minus everything it costs to build. Below zero means the project loses money even with free land.</span></p>
+<div class="pick" id="cases" role="radiogroup" aria-label="Market case"></div>
+<div class="ctl">
+<label>Price to test ($)<input id="price" type="number" inputmode="numeric" step="50000"></label>
+<label>Lot size (sf)<input id="lot" type="number" inputmode="numeric" step="500"></label>
+<label>Existing building (sf)<input id="bldg" type="number" inputmode="numeric" step="500"></label>
+<label>Apartment rent ($/mo)<input id="rent" type="number" inputmode="numeric" step="50"></label>
+<label>Store rent ($/sf/yr)<input id="rr" type="number" inputmode="decimal" step="1"></label>
+<label>Apartment build cost ($/sf)<input id="hard" type="number" inputmode="numeric" step="5"></label>
+<label>Garage cost ($/space)<input id="sph" type="number" inputmode="numeric" step="1000"></label>
+<label>Apartment cap rate (%)<input id="cap" type="number" inputmode="decimal" step="0.25"></label>
+<label>Retail cap rate (%)<input id="rcap" type="number" inputmode="decimal" step="0.25"></label></div>
+<div id="bars"></div>
+<p id="need" style="margin-top:14px"></p>
+<p><button id="copy" type="button">Copy deal summary</button> <small id="copied" role="status"></small></p>
+<p><small id="pnote">The property was not found listed for sale. The starting price, $3.38 million, is the tax assessment ($3,137,200) divided by the city's 2026 ratio (92.76%). Replace it with the owner's real number.</small></p>
+</section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:clamp(20px,3vw,40px);margin-top:18px}.three ul{margin:0;padding-left:1.1em}.three li{margin-bottom:8px}
+.cmp{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:4px 14px;align-items:center;margin-top:16px}.cmp i{display:block;height:28px;background:var(--dim);border-radius:3px}.cmp div{display:flex;align-items:center;gap:10px}.cmp b{flex:none}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.cmp div{margin-bottom:8px}}
+</style>
+<section>
+<h2>At base numbers, apartments cost more to build than they are worth</h2>
+<p><span>Older buildings on N Broad sold for $151,000 to $195,000 per apartment in 2020 and 2021. The two lower bars follow the case you pick above.</span></p>
+<div class="cmp" id="cmp"></div>
+<div class="three">
+<div><h3>The lot</h3><ul id="facts"><li>Block 188, Lot 4 (423-427 N Broad)</li><li>About 100 × 240 ft, 24,000 sf by tax record; the state map measures about 26,000</li><li>9,092 sf building on record, listed as garage and auto sales. <b>Measure it:</b> the aerial photo shows roofs over most of the lot, and a bigger building is worth more as is</li><li>Assessed $822,000 land, $2,315,200 building</li></ul></div>
+<div><h3>What zoning seems to allow</h3><ul id="zone"><li>C-5 commercial. The lot next door is recorded C-5, and so was a 2025 planning case across the street</li><li>Shops, offices, hotels; apartments above the first floor</li><li>Up to 100% lot coverage</li><li>Apartments at least 850 sf, two bedrooms at most</li></ul></div>
+<div><h3>What can change the answer</h3><ul id="risk"><li><b>Height.</b> Six stories is written for “Broad Street”. The code does not name North Broad. Otherwise the limit is three stories</li><li><b>Parking.</b> State standards run near 2 spaces per apartment. The plans here use about 1.55, so relief is needed</li><li><b>Tax deal.</b> The optimistic case assumes a PILOT the city has not offered</li><li><b>All-apartment plan.</b> Likely needs a use variance</li></ul></div></div>
+</section>
+
+<style>
+.map{position:relative;overflow:auto;border-radius:8px;max-height:78vh;background:var(--soft)}.map>div{position:relative;width:100%}.map img,.map svg{display:block;width:100%;height:auto}.map svg{position:absolute;inset:0;height:100%}.map [tabindex]{cursor:pointer}
+.mg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:16px}.info{align-self:start}.info dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:10px 0}.info dd{margin:0;font-weight:700;text-align:right}
+@media(max-width:760px){.mg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="soft" id="block">
+<h2>The block around it</h2>
+<p><span>Tap a lot. Blue is 425 N Broad. White lots carry a building worth less than the land under it.</span></p>
+<div class="mg"><div class="map"><div><img src="/property-research/near.jpg" alt="Aerial photo of N Broad Street around number 425"><svg id="near" viewBox="0 0 1200 992"></svg></div></div><div class="info" id="ni" aria-live="polite"></div></div>
+</section>
+
+<style>
+.row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;margin-top:14px}.row label{flex:1 1 260px}.row input[type=range]{display:block;width:100%;height:44px;accent-color:var(--blue)}
+#top{list-style:none;padding:0;margin:22px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 32px}#top button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:left;background:none;color:var(--ink);border-top:2px solid var(--line);border-radius:0;padding:12px 0}#top small{font-weight:400;grid-column:1/-1}
+</style>
+<section>
+<h2 id="search">Search Elizabeth</h2>
+<p><span id="cityline"></span></p>
+<style>.flt{margin-bottom:6px}.flt label{font-size:15px}.flt select,.flt input:not([type=checkbox]){display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:6px}.flt .chk{display:flex;gap:10px;align-items:center;align-self:end;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--blue)}</style>
+<div class="ctl flt"><label>Street<input id="q-st" type="search" autocomplete="off" placeholder="Any street"></label><label>Type<select id="q-ty"><option value="">All types</option><option value="1">Vacant land</option><option value="4A">Commercial</option><option value="4B">Industrial</option><option value="4C">Apartments</option></select></label><label>Lot at least (sf)<input id="q-min" type="number" inputmode="numeric" step="1000" value="10000"></label><label>Est. value up to ($)<input id="q-max" type="number" inputmode="numeric" step="100000" placeholder="Any price"></label><label>Sort by<select id="q-so"><option value="gap">Most room in the deal</option><option value="big">Biggest lot</option><option value="low">Lowest price</option><option value="adr">Street and number</option></select></label><label class="chk"><input id="q-un" type="checkbox" checked><span>Building worth less than the land</span></label><label class="chk"><input id="q-ok" type="checkbox" checked><span>Hide unreliable values</span></label></div>
+<div class="row"><label>Buy at <b id="pctv"></b> of estimated market value<input id="pct" type="range" min="30" max="120" step="5" value="100"></label><span><button type="button" id="zi">Zoom in</button> <button type="button" id="zo">Zoom out</button></span></div>
+<div class="mg"><div class="map" id="cm"><div id="cz"><img src="/property-research/city.jpg" alt="Street map of Elizabeth, New Jersey"><svg id="city" viewBox="0 0 1200 992"></svg></div></div><div class="info" id="ci" aria-live="polite"></div></div>
+<ol id="top"></ol>
+<p style="margin-top:16px"><button type="button" id="more">Show more</button></p>
+<p style="margin-top:14px"><small>Covers all 3,138 Elizabeth lots recorded as vacant, commercial, industrial or apartments. Houses are not in this list, but the address bar at the top can look them up. Values come from tax assessments. “Hide unreliable values” removes lots assessed under $10 per sf of land, and lots over 5 acres. Zoning, contamination, flood risk and existing approvals are not checked, and none is confirmed for sale. Some lots belong to the port, airport, railroads or utilities.</small></p>
+</section>
+
+<section class="soft">
+<h2>Repeat it on any address</h2>
+<div class="three">
+<div><h3>1. Find</h3><p>Pull the state parcel file for a town. Keep large lots where the building is worth less than the land.</p></div>
+<div><h3>2. Check the rules</h3><p>Confirm the zone, height, parking and any redevelopment plan with the city, in writing.</p></div>
+<div><h3>3. Test</h3><p>Run five building options with local rents, costs and cap rates.</p></div>
+<div><h3>4. Work backwards</h3><p>Set the most you can pay. Use that number as your offer ceiling.</p></div>
+<div><h3>5. Contact</h3><p>Reach the owner only when the ceiling is close to a price they could accept.</p></div></div>
+<h2 style="margin-top:32px">Sources and assumptions</h2>
+<p><small>Parcels and sales: New Jersey statewide parcel file. Elizabeth business, apartment and vacant lots are saved in this page; other addresses are looked up live in the state file. Town ratios: Union County 2026 equalization table. Building size: PropertyShark. Zoning: Elizabeth Code 17.36.150 (Zoneomics copy) and the June 5, 2025 Planning Board agenda. Tax rate 2.113% and ratio 92.76%: published 2025 and 2026 figures. Rents: new-building listings on ForRent, with 1-bedrooms from $1,900 to $2,495 and 2-bedrooms from $2,600 to $2,895. Store rents: LoopNet, average about $33. Cap rate: Matthews Q3 2026, 6.11% for Northern NJ; new buildings 5% to 6% per Angelo Mitlo. Build costs: 2026 published ranges, $235 to $350 per sf for podium apartments and $100 to $250 for NJ retail. Maps: USGS The National Map.</small></p>
+<p><small>Our own planning assumptions: 1,098 gross sf per apartment, 18% soft costs, 7% financing, 5% apartment and 7% store vacancy, $6,500 a year per apartment to operate before taxes, $75/sf to renovate, $15/sf of site work, 3% selling and 2% buying costs, garage cost per space. This is a first screen, not an appraisal, and not legal or investment advice.</small></p>
+</section>
+<script src="/property-research/model.js"></script><script src="/property-research/data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),P0=Math.round(3137200/RATIO/1000)*1000,esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const M=v=>{const a=Math.abs(v);return(v<0?'−':'')+(a>=999500?'$'+(a/1e6).toFixed(2)+'M':'$'+Math.round(a/1e3)+'K')},N=v=>Math.round(v).toLocaleString('en-US');
+$('scen').innerHTML=S.map((s,i)=>`<label><input type="radio" name="scen" id="s-${s.id}" value="${s.id}"${i?'':' checked'}><span>${s.n}</span></label>`).join('');
+$('cases').innerHTML=[['low','Cautious'],['base','Base'],['high','Optimistic']].map(c=>`<label><input type="radio" name="case" id="c-${c[0]}" value="${c[0]}"${c[0]=='base'?' checked':''}><span>${c[1]}</span></label>`).join('');
+const F=['rent','rr','hard','sph','cap','rcap'];let kase='base',selN=8,selC=null,zoom=1;
+const fill=()=>F.forEach(f=>$(f).value=C[kase][f]);
+
+// ---------- the property being tested ----------
+const TOWN={CLARK:.8001,CRANFORD:.2604,ELIZABETH:.9276,FANWOOD:.6563,GARWOOD:.7259,HILLSIDE:.2433,KENILWORTH:.2883,LINDEN:.2464,MOUNTAINSIDE:.7129,'NEW PROVIDENCE':.3432,PLAINFIELD:.2485,RAHWAY:.2788,ROSELLE:.2806,'ROSELLE PARK':.5187,'SCOTCH PLAINS':.1565,SPRINGFIELD:.8253,SUMMIT:.3081,UNION:.0889,WESTFIELD:.7248,WINFIELD:1.001};
+const HOME={id:'home',main:1,name:'425 N Broad St',town:'ELIZABETH',county:'UNION',lot:24000,bldg:9092,price:P0,tax:.02113,lon:-74.21364,lat:40.67176};
+const KIND={1:'Vacant land',2:'House, 1 to 4 families','4A':'Commercial','4B':'Industrial','4C':'Apartments','15A':'Public school','15B':'Other school','15C':'Public property','15D':'Church or charity','15E':'Cemetery','15F':'Other exempt','3A':'Farm','3B':'Farm land','5A':'Railroad','5B':'Railroad'};
+const base=t=>t.replace(/ (CITY|TWP|BORO|TOWN|TOWNSHIP|BOROUGH|VILLAGE)$/,''),nice=t=>t.toLowerCase().replace(/(^|[ -])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let CUR=store('cur')||HOME,SEEN=store('seen')||[];if(CUR.main)CUR=HOME;
+const keep={};['ttl','lead','facts','zone','risk','pnote'].forEach(i=>keep[i]=$(i).innerHTML);
+function prop(a){ // a: attributes from the state file
+ const town=base(a.MUN_NAME),L=a.LAND_VAL||0,I=a.IMPRVT_VAL||0,D=(a.LAND_DESC||'').match(/^\s*(\d+(?:\.\d+)?)\s*X\s*(\d+(?:\.\d+)?)/i),ac=(a.LAND_DESC||'').match(/^\s*(\d*\.\d+|\d+)\s*AC/i),g=(a.Shape__Area||0)*Math.cos((a.lat||40.67)*Math.PI/180)**2*10.7639;
+ const rec=ac?ac[1]*43560:D?D[1]*D[2]:0,ok=rec&&g&&Math.abs(rec/g-1)<.25,lot=Math.round((ok?rec:g||rec)/100)*100,q=a.COUNTY=='UNION'?TOWN[town]:undefined,mv=q?(L+I)/q:0,sf=((a.BLDG_DESC||'').match(/(\d{4,6}) ?SF/)||[])[1];
+ const tx=a.MUN_NAME=='ELIZABETH CITY'?.02113:q&&a.LAST_YR_TX?a.LAST_YR_TX/mv:0;
+ return{id:a.MUN_NAME+a.PROP_LOC+(a.PAMS_PIN||''),name:nice(a.PROP_LOC),town,mun:a.MUN_NAME,county:a.COUNTY,cls:a.PROP_CLASS,L,I,desc:a.BLDG_DESC||'',dims:a.LAND_DESC||'',lot,g,ratio:q,price:Math.round(mv/1000)*1000,bldg:+sf||0,tax:tx>.01&&tx<.05?tx:.02113,taxok:tx>.01&&tx<.05,lon:a.lon,lat:a.lat,sale:a.SALE_PRICE>1000?a.SALE_PRICE:0,deed:a.DEED_DATE||''}}
+function load(p,quiet){if(/^423-27 N Broad/.test(p.name)&&p.town=='ELIZABETH')p=HOME;CUR=p;$('price').value=p.price||'';$('lot').value=p.lot||'';$('bldg').value=p.bldg||'';selC=null;
+ if(!p.main){SEEN=[p,...SEEN.filter(x=>x.id!=p.id)].slice(0,8);store('seen',SEEN)}store('cur',p);seen();facts();
+ if(!quiet){$('hits').innerHTML='';$(p.bldg?'s-keep':'s-retail').checked=true;main();$('msg').textContent=`Loaded ${p.name}, ${nice(p.town)}.`}}
+const seen=()=>{$('seen').innerHTML=SEEN.length?[HOME,...SEEN].map((p,i)=>`<button type="button" data-i="${i}" aria-current="${p.id==CUR.id}">${esc(p.name)}${p.main?'':', '+esc(nice(p.town))}</button>`).join(''):''};
+function facts(){const p=CUR;$('block').hidden=!p.main;if(p.main){Object.keys(keep).forEach(i=>$(i).innerHTML=keep[i]);return}
+ const li=a=>a.filter(Boolean).map(x=>`<li>${x}</li>`).join('');
+ $('facts').innerHTML=li([`${esc(p.name)}, ${esc(nice(p.town))}`,`${KIND[p.cls]||'Class '+esc(p.cls)}${p.desc?' ('+esc(p.desc)+')':''}`,`About ${N(p.lot)} sf of land${p.dims?', recorded as '+esc(p.dims):''}. The state map measures ${N(p.g)}`,`Assessed ${'$'+N(p.L)} land, ${'$'+N(p.I)} building`,p.sale&&`Last recorded sale ${M(p.sale)}${/^\d{6}$/.test(p.deed)?' in '+(p.deed.slice(0,2)>30?'19':'20')+p.deed.slice(0,2):''}. One price can cover several lots`,`<a href="https://www.google.com/maps/search/?api=1&query=${+p.lat},${+p.lon}" target="_blank" rel="noopener">See it on Google Maps</a>`]);
+ $('zone').innerHTML=li(['<b>Not checked yet for this address.</b>','Ask the town for the zone, allowed uses, height, lot coverage and parking','Ask if a redevelopment plan covers the lot','The five plans here copy the 425 N Broad layouts, scaled to this lot']);
+ $('risk').innerHTML=li([p.town!='ELIZABETH'&&'<b>Rents and cap rates.</b> They are still Elizabeth numbers. Change them for this town',p.lot<6000&&'<b>Small lot.</b> Under 6,000 sf, most of these plans will not fit',p.cls=='2'&&'<b>House.</b> The lot may be zoned for one or two families only',/^15/.test(p.cls)&&'<b>Tax-exempt.</b> The assessment may not reflect the real value','<b>Building size.</b> The state file rarely lists it. Measure it, or check a listing','<b>Soil and flood risk.</b> Not checked']);
+ $('pnote').textContent=p.ratio?`No asking price was looked up. The starting price, ${M(p.price)}, is the tax assessment ($${N(p.L+p.I)}) divided by the town's 2026 ratio (${(p.ratio*100).toFixed(2)}%). Replace it with the owner's real number.`:'This page has no assessment ratio for this town, so it cannot estimate a price. Enter the asking price above.'}
+function head(){const a=A(),R=S.map(s=>[s,run(s,a,lot(),0).land]).filter(x=>!x[0].reno||+$('bldg').value>0).sort((x,y)=>y[1]-x[1]),[b,v]=R[0],P=price();
+ $('ttl').textContent=!P?`${CUR.name}: add a price to test it`:v>=P?`${CUR.name} could work at ${M(P)}`:v>0?`${CUR.name} does not work at ${M(P)}`:`${CUR.name}: every plan loses money`;
+ $('lead').textContent=`Best option tested: ${b.n.toLowerCase()}. It supports ${v>0?'up to '+M(v):'no land price at all'} in the ${{low:'cautious',base:'base',high:'optimistic'}[kase]} case.`+(+$('bldg').value>0?'':' Add the existing building size below to test keeping it.')+' Zoning is not checked.'}
+$('price').value=CUR.price||'';$('lot').value=CUR.lot||'';$('bldg').value=CUR.bldg||'';fill();
+const A=()=>{const a={...C[kase]};F.forEach(f=>{const v=+$(f).value;if(v>0)a[f]=v});return a};
+const cur=()=>S.find(s=>s.id==document.querySelector('[name=scen]:checked').value);
+// blocks: x, y, width, depth, bottom, height, kind, floors
+const B={keep:[[5,139,90,101,0,15,'r',1]],retail:[[0,0,100,140,0,.5,'p',0],[0,140,100,100,0,16,'r',1]],
+mix3:[[0,0,100,180,0,13,'g',1],[0,180,100,60,0,13,'r',1],[0,64,100,176,13,22,'h',2]],
+apt4:[[0,0,100,240,0,12,'g',1],[0,94,100,146,12,33,'h',3]],
+mix6:[[0,0,100,190,0,13,'g',1],[0,190,100,50,0,13,'r',1],[0,0,100,240,13,10,'g',1],[0,48,100,192,23,42,'h',4]]};
+const pr=(x,y,z)=>[(x-y)*1.42+385,(x+y)*.72-z*1.75+150],pts=a=>a.map(p=>pr(...p).map(v=>v.toFixed(1)).join()).join(' ');
+const COL={r:['#5b7bff','#1f45e0','#1534b4'],g:['#b9bec7','#8d939e','#737984'],h:['#ffffff','#dfe3ea','#bcc2cd'],p:['#c9cdd4','#aaa','#999']};
+function box([x,y,w,d,z,h,k,f]){const c=COL[k],X=x+w,Y=y+d,Z=z+h;let s=`<polygon points="${pts([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]])}" fill="${c[1]}"/><polygon points="${pts([[X,Y,z],[X,y,z],[X,y,Z],[X,Y,Z]])}" fill="${c[2]}"/><polygon points="${pts([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]])}" fill="${c[0]}"/>`;
+ const l=(a,b,c2,sw)=>`<polyline points="${pts([a,b])}" stroke="${c2}" stroke-width="${sw}" fill="none"/>`;
+ if(k=='h')for(let i=0;i<f;i++){const m=z+h/f*(i+.5);s+=`<polyline points="${pts([[x+4,Y,m],[X-4,Y,m]])}" stroke="#4a5260" stroke-width="8" stroke-dasharray="8 6" fill="none"/><polyline points="${pts([[X,Y-4,m],[X,y+4,m]])}" stroke="#3b424e" stroke-width="8" stroke-dasharray="9 8" fill="none"/>`}
+ if(k=='r')s+=`<polyline points="${pts([[x+5,Y,z+6],[X-5,Y,z+6]])}" stroke="#dfe6ff" stroke-width="12" stroke-dasharray="20 5" fill="none"/>`;
+ if(k=='p')for(let i=8;i<136;i+=9)s+=l([6,i,1],[34,i,1],'#fff',1.5)+l([66,i,1],[94,i,1],'#fff',1.5);return s}
+function mass(s){const wire=(h,t)=>`<polygon points="${pts([[0,0,h],[100,0,h],[100,240,h],[0,240,h]])}" fill="none" stroke="var(--ink)" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${pr(100,0,h)[0]-4}" y="${pr(100,0,h)[1]-8}" text-anchor="end" transform="translate(0,0)" font-size="0">${t}</text>`;
+ 
+ $('mass').innerHTML=`<polygon points="${pts([[-14,-10,0],[112,-10,0],[112,276,0],[-14,276,0]])}" fill="#7f8691" opacity=".35"/><polygon points="${pts([[0,0,0],[100,0,0],[100,240,0],[0,240,0]])}" fill="#9fb08c"/>`+B[s.id].map(box).join('')+wire(35,'')+[[0,240],[100,240],[100,0]].map(c=>`<polyline points="${pts([[...c,0],[...c,35]])}" stroke="var(--ink)" stroke-dasharray="5 5" stroke-width="1.5" fill="none"/>`).join('')+`<text x="16" y="34" font-size="17" fill="var(--ink)">Dashed: 35 ft, three stories</text><text x="16" y="400" font-size="17" fill="var(--ink)">${CUR.main?'N Broad St side':'Street side, sketch only'}</text><g font-size="17" fill="var(--ink)">${[['r','Shops'],['h','Homes'],['g','Garage']].filter(k=>B[s.id].some(b=>b[6]==k[0])).map((k,i)=>`<rect x="430" y="${340+i*26}" width="16" height="16" fill="${COL[k[0]][k[0]=='h'?0:1]}" stroke="var(--ink)"/><text x="454" y="${354+i*26}">${k[1]}</text>`).join('')}</g>`}
+const price=()=>+$('price').value||0,lot=()=>+$('lot').value||24000;
+function main(){const bs=+$('bldg').value||0;K.tax=CUR.tax;S[0].ret=bs/lot();S[0].d=bs?`Split the existing ${N(bs)} sf building into storefronts`:'Enter the existing building size below to test this option';if(!CUR.main)head();const s=cur(),a=A(),r=run(s,a,lot(),price());const no=s.reno&&!bs;mass(s);$('sn').textContent=/stor/.test(s.n)?s.n:s.n+' · '+s.st;$('sd').textContent=s.reno||lot()==24000?s.d+'.':`${N(r.sf)} sf of shops, ${r.u} apartments, ${r.sp} garage spaces.`;
+ $('out').innerHTML=no?'<div><dt>Existing building size needed</dt><dd>Add it below</dd></div>':[['Most you can pay for the property',r.land],['Finished value',r.value],['Cost to build',r.cost],['Yearly net income',r.noi],[`Profit if you pay ${M(price())}`,r.profit]].map(x=>`<div><dt>${x[0]}</dt><dd class="${x[1]<0?'bad':''}">${M(x[1])}</dd></div>`).join('');
+ const R=S.filter(x=>!x.reno||bs>0).map(x=>[x,run(x,a,lot(),price()).land]),lo=Math.min(0,...R.map(x=>x[1])),hi=Math.max(price(),1,...R.map(x=>x[1])),w=v=>v/(hi-lo)*100;
+ $('bars').innerHTML=R.map(([x,v])=>`<div class="bar" style="--z:${-w(lo)}%"><span>${x.n}</span><i><u class="${v<0?'neg':''}" style="left:${v<0?w(v-lo):w(-lo)}%;width:${w(Math.abs(v))}%"></u></i><b class="${v<0?'bad':''}">${M(v)}</b></div>`).join('')+`<div class="bar" style="--z:${-w(lo)}%"><span>Price being tested</span><i><u style="left:${w(-lo)}%;width:${w(price())}%;background:var(--dim)"></u></i><b>${M(price())}</b></div>`;
+ const t={...a},m=S[4];let g=0;while(price()&&run(m,t,lot(),0).land<price()&&g++<2000)t.rent+=10;
+ $('need').textContent=!price()?'Enter a price above to see the rent the six-story plan would need.':run(m,a,lot(),0).u<5?'This lot is too small for the six-story plan to hold a useful number of apartments.':t.rent==a.rent?'At these numbers the six-story plan supports the tested price.':g>=2000?'No realistic rent makes the six-story plan support this price.':`For the six-story plan to support ${M(price())}, apartments would need to rent for about $${N(t.rent)} a month, against $${N(a.rent)} assumed.`;
+ const ap=run(S[3],a,24000,0),cp=[['Older N Broad sales, average',173e3],['New apartment, finished value',ap.value/ap.u],['New apartment, cost without land',ap.cost/ap.u]],mx=Math.max(...cp.map(c=>c[1]));
+ $('cmp').innerHTML=cp.map((c,i)=>`<span>${c[0]}</span><div><i style="width:${c[1]/mx*72}%;${i?'background:var('+(i==1?'--blue':'--bad')+')':''}"></i><b>$${N(c[1]/1e3)}K</b></div>`).join('');city()}
+function near(){$('near').innerHTML=NEAR.map((p,i)=>{const P=p[6].split(' ').map(q=>XY(...q.split(',').map(Number),'near').map(v=>v.toFixed(1)).join()).join(' '),me=i==8,un=p[3]<p[2];return`<polygon points="${P}" data-i="${i}" tabindex="0" role="button" aria-label="${p[1]}" fill="${me?'#1f45e0':un?'#fff':'#17191d'}" fill-opacity="${i==selN?.72:me||un?.5:.3}" stroke="${i==selN?'#fff':'#e6e9ee'}" stroke-width="${i==selN?7:2.5}"/>`}).join('');
+ const p=NEAR[selN],sf=p[5]*G;$('ni').innerHTML=`<h3>${p[1]}</h3><p>${p[4]}</p><dl><dt>Lot, from map</dt><dd>${N(sf)} sf</dd><dt>Land assessed</dt><dd>${M(p[2])}</dd><dt>Building assessed</dt><dd>${M(p[3])}</dd><dt>Est. market value</dt><dd>${M((p[2]+p[3])/RATIO)}</dd></dl>${selN==5?'<p><small>Partly tax-exempt, so this value is far too low. It sold for $4.06M in February 2022.</small></p>':selN==2?'<p><small>Sold in June 2024 with 434 N Broad for $875K, about $85 per sf of land.</small></p>':''}`}
+let ROWS=CITY.map(c=>({id:c[0],a:{MUN_NAME:'ELIZABETH CITY',COUNTY:'UNION',PROP_LOC:c[1].toUpperCase(),PAMS_PIN:c[0],PROP_CLASS:c[4]=='Vacant land'?'1':'4A',LAND_VAL:c[2],IMPRVT_VAL:c[3],BLDG_DESC:c[4],LAND_DESC:'',Shape__Area:c[5],lon:c[6],lat:c[7]}})),shown=8;
+function score(){const a=A(),pc=+$('pct').value/100,st=$('q-st').value.toUpperCase().replace(/\b(NORTH|SOUTH|EAST|WEST)\b/g,x=>x[0]).trim(),ty=$('q-ty').value,mn=+$('q-min').value||0,mx=+$('q-max').value||1/0,un=$('q-un').checked,so=$('q-so').value;
+ const t0=K.tax;K.tax=.02113;const R=ROWS.map(r=>{const x=r.a,sf=x.Shape__Area*G,full=(x.LAND_VAL+x.IMPRVT_VAL)/RATIO;return{r,x,sf,full,mv:full*pc}}).filter(o=>o.full>0&&o.sf>=mn&&o.full<=mx&&(!ty||o.x.PROP_CLASS==ty)&&(!un||o.x.IMPRVT_VAL<o.x.LAND_VAL)&&(!$('q-ok').checked||o.x.LAND_VAL/o.sf>=10&&o.sf<=217800)&&(!st||(' '+o.x.PROP_LOC.replace(/\bEAST\b/,'E')).includes(st)));
+ R.forEach(o=>{const b=S.slice(1).map(s=>[s,run(s,a,o.sf,0).land]).sort((p,q)=>q[1]-p[1])[0];o.i=o.r.id;o.s=b[0];o.land=b[1];o.gap=b[1]-o.mv});K.tax=t0;
+ const num=o=>+(o.x.PROP_LOC.match(/\d+/)||[0])[0],nm=o=>o.x.PROP_LOC.replace(/^[^A-Z]*/,'');
+ return R.sort({gap:(p,q)=>q.gap-p.gap,big:(p,q)=>q.sf-p.sf,low:(p,q)=>p.mv-q.mv,adr:(p,q)=>nm(p).localeCompare(nm(q))||num(p)-num(q)}[so])}
+const what=x=>(KIND[x.PROP_CLASS]||'Lot')+(x.BLDG_DESC&&x.BLDG_DESC!='Vacant land'?' ('+x.BLDG_DESC.toLowerCase()+')':'');
+function city(){const R=score(),n=R.filter(r=>r.gap>0).length,T=R.slice(0,shown),cs={low:'cautious',base:'base',high:'optimistic'}[kase];$('pctv').textContent=$('pct').value+'%';$('more').hidden=R.length<=shown;
+ $('cityline').textContent=!R.length?'No lots match. Try a smaller lot size, another street, or clear the checkbox.':`${N(R.length)} lots match. ${n?N(n):'None'} could support ${n==1?'its':'their'} price in the ${cs} case. Blue pins work, red pins do not.${R.length>250?' The map shows the first 250.':''}`;
+ if(!R.length){$('city').innerHTML=$('ci').innerHTML=$('top').innerHTML='';return}
+ if(!R.some(r=>r.i==selC))selC=R[0].i;
+ const k=1200/($('cz').clientWidth||700),pins=R.slice(0,250),se=R.find(r=>r.i==selC);if(!pins.includes(se))pins.push(se);
+ $('city').innerHTML=pins.map((r,t)=>[r,t]).reverse().map(([r,t])=>{const[x,y]=XY(r.x.lon,r.x.lat,'city'),on=r.i==selC,big=t<8,q=(big?12:6)*k;return`<g data-i="${esc(r.i)}" tabindex="${big||on?0:-1}" role="button" aria-label="${esc(nice(r.x.PROP_LOC))}"><circle cx="${x}" cy="${y}" r="${q+4*k}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?q*1.25:q}" fill="${r.gap>0?'#1f45e0':'#c2221b'}" stroke="${on?'#111':'#fff'}" stroke-width="${(on?4:2)*k}"/>${big?`<text x="${x}" y="${y+5*k}" text-anchor="middle" font-size="${15*k}" font-weight="700" fill="#fff">${t+1}</text>`:''}</g>`}).join('')+(([x,y])=>x<0||y<0||x>1200||y>992?'':`<rect x="${x-8*k}" y="${y-8*k}" width="${16*k}" height="${16*k}" fill="#111" stroke="#fff" stroke-width="${2*k}" transform="rotate(45 ${x} ${y})"/><text x="${x-14*k}" y="${y+5*k}" text-anchor="end" font-size="${15*k}" font-weight="700" fill="#111" stroke="#fff" stroke-width="${4*k}" paint-order="stroke">${esc((CUR.name.match(/\d+/)||[CUR.name])[0])}</text>`)(CUR.main||CUR.town=='ELIZABETH'?XY(+CUR.lon||0,+CUR.lat||40,'city'):[-1,-1]);
+ $('ci').innerHTML=`<h3>${esc(nice(se.x.PROP_LOC))}</h3><p>${esc(what(se.x))} · ${N(se.sf)} sf lot</p><dl><dt>Price at ${$('pct').value}% of value</dt><dd>${M(se.mv)}</dd><dt>Best new building</dt><dd>${se.s.n.replace(', ',',<br>')}</dd><dt>Most you can pay</dt><dd class="${se.land<0?'bad':''}">${M(se.land)}</dd><dt>Room in the deal</dt><dd class="${se.gap<0?'bad':'good'}">${M(se.gap)}</dd></dl><p><button type="button" id="use">Research this property</button></p><p><a href="https://www.google.com/maps/search/?api=1&query=${+se.x.lat},${+se.x.lon}" target="_blank" rel="noopener">See it on Google Maps</a></p>`;
+ $('use').onclick=()=>{load(prop(se.x));scrollTo({top:0})};
+ $('top').innerHTML=T.map((r,t)=>`<li><button type="button" data-i="${esc(r.i)}"><span>${t+1}. ${esc(nice(r.x.PROP_LOC))}</span><span class="${r.gap<0?'bad':'good'}">${M(r.gap)}</span><small>${N(r.sf)} sf, ${esc(what(r.x).toLowerCase())}. Room in the deal, at ${M(r.mv)}</small></button></li>`).join('')}
+const tap=(id,fn)=>{const h=e=>{const t=e.target.closest('[data-i]');if(!t||(e.type=='keydown'&&e.key!='Enter'&&e.key!=' '))return;if(e.type=='keydown'){if(t.tagName=='BUTTON')return;e.preventDefault()}const v=t.dataset.i;fn(id=='near'?+v:v);const f=[...$(id).querySelectorAll('[data-i]')].find(z=>z.dataset.i==v);f&&f.focus({preventScroll:true})};$(id).addEventListener('click',h);$(id).addEventListener('keydown',h)};
+tap('near',i=>{selN=i;near()});tap('city',i=>{selC=i;city()});tap('top',i=>{selC=i;city()});
+$('scen').addEventListener('change',main);$('cases').addEventListener('change',e=>{kase=e.target.value;fill();selC=null;main()});
+['price','lot','bldg',...F].forEach(f=>$(f).addEventListener('input',main));$('pct').addEventListener('input',city);['q-st','q-ty','q-min','q-max','q-so','q-un','q-ok'].forEach(f=>$(f).addEventListener('input',()=>{shown=8;selC=null;city()}));$('more').onclick=()=>{shown+=24;city()};
+const zm=v=>{zoom=Math.min(4,Math.max(1,v));$('cz').style.width=zoom*100+'%';const m=$('cm');city();const c=(ROWS.find(z=>z.id==selC)||ROWS[0]).a,[x,y]=XY(c.lon,c.lat,'city'),w=$('cz').clientWidth/1200;m.scrollTo(x*w-m.clientWidth/2,y*w-m.clientHeight/2)};
+$('zi').onclick=()=>zm(zoom*1.6);$('zo').onclick=()=>zm(zoom/1.6);
+$('copy').onclick=()=>{const a=A();const t=`${CUR.main?'425 N Broad St, Elizabeth NJ (Block 188 Lot 4)':CUR.name+', '+nice(CUR.town)+' NJ'}\nPrice tested: ${M(price())}\nApartment rent $${a.rent}/mo, store rent $${a.rr}/sf\nMost to pay:\n`+S.filter(s=>!s.reno||+$('bldg').value>0).map(s=>`- ${s.n}: ${M(run(s,a,lot(),price()).land)}`).join('\n')+'\nFirst screen only. Zoning and building size not verified with the city.';navigator.clipboard.writeText(t).then(()=>$('copied').textContent='Copied.',()=>$('copied').textContent='Copy was blocked by this browser.')};
+// ---------- address search ----------
+const DIR={NORTH:'N',SOUTH:'S',EAST:'E',WEST:'W'},SUF=/^(STREET|ST|AVENUE|AVE|AV|ROAD|RD|PLACE|PL|DRIVE|DR|LANE|LA|LN|COURT|CT|TERRACE|TER|BOULEVARD|BLVD|HIGHWAY|HWY|CIRCLE|CIR|PARKWAY|PKWY|WAY|SQUARE|SQ)$/;
+function parse(q){let t=q.toUpperCase().replace(/[^A-Z0-9 ,-]/g,' ').replace(/\b(NEW JERSEY|NJ|USA)\b/g,' ').replace(/\b\d{5}(-\d{4})?\s*$/,' ').replace(/\s+/g,' ').trim().replace(/[ ,]+$/,'');let[st,...tw]=t.split(',').map(x=>x.trim()).filter(Boolean);let town=base(tw.filter(x=>!/^(APT|UNIT|STE|SUITE)\b/.test(x)).pop()||'');
+ if(!town&&st)for(const k of Object.keys(TOWN).concat('BERKELEY HEIGHTS').sort((a,b)=>b.length-a.length))if(st.endsWith(' '+k)&&st.split(' ').length>k.split(' ').length+2){town=k;st=st.slice(0,-k.length-1);break}
+ const m=(st||'').match(/^(\d+)(?:-(\d+))?\s+(.+)$/);if(!m)return null;let w=m[3].split(' ').map(x=>DIR[x]||x);const dir=w.find(x=>/^[NSEW]$/.test(x))||'',core=w.filter(x=>!/^[NSEW]$/.test(x));if(core.length>1&&SUF.test(core.at(-1)))core.pop();return{n:+m[1],dir,core:core.join(' '),town:town||'ELIZABETH',guess:!town}}
+const span=l=>{const m=l.match(/(\d+)(?:\s*(?:-|&|\/|TO|PT)\s*(\d+))?/);if(!m)return null;let a=m[1],b=m[2]||a;if(b.length<a.length)b=a.slice(0,a.length-b.length)+b;return[+a,Math.max(+a,+b)]};
+function pickOut(rows,q){const X=[];rows.forEach(a=>{const l=' '+(a.PROP_LOC||'').toUpperCase().replace(/\b(NORTH|SOUTH|EAST|WEST)\b/g,x=>DIR[x])+' ',s=span(l);if(!s||!new RegExp('\\b'+q.core+'\\b').test(l))return;const ds=l.match(/ ([NSEW])(?= )/g)||[];if(q.dir&&ds.length&&!ds.some(d=>d.trim()==q.dir))return;if(s[0]!=s[1]&&s[0]%2==s[1]%2&&q.n%2!=s[0]%2&&q.n>s[0]&&q.n<s[1])return;const off=q.n<s[0]?s[0]-q.n:q.n>s[1]?q.n-s[1]:0;X.push([off,(q.dir&&!ds.length)?1:0,a])});X.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const ex=X.filter(x=>!x[0]);return{exact:!!ex.length,list:(ex.length?ex:X).slice(0,6).map(x=>x[2])}}
+let LOCAL;const local=()=>LOCAL??=fetch("/property-research/parcels.csv").then(r=>r.ok?r.text():Promise.reject()).then(t=>t.trim().split(/\r?\n/).slice(1).map(l=>{const c=l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));return{MUN_NAME:'ELIZABETH CITY',COUNTY:'UNION',PROP_LOC:c[0],PROP_CLASS:c[1],LAND_VAL:+c[2],IMPRVT_VAL:+c[3],BLDG_DESC:c[4],LAND_DESC:c[5],Shape__Area:+c[6],lon:+c[7],lat:+c[8]}})).catch(()=>[]);
+const mcpP=self.claude?.use?self.claude.use('mcp').catch(()=>null):Promise.resolve(null);
+const feats=v=>{if(typeof v=='string'){try{v=JSON.parse(v)}catch(e){return null}}if(!v||typeof v!='object')return null;if(Array.isArray(v.features))return v.features;for(const k in v){const f=feats(v[k]);if(f)return f}return null};
+async function live(q){const m=await mcpP;const d='_'.repeat(Math.max(0,String(q.n).length-1)),num=q.n>=100?String(q.n)[0]+d:'';
+ const url='https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Parcels_Composite_NJ_WM/FeatureServer/0/query',data={where:`MUN_NAME LIKE '${q.town}%' AND PROP_LOC LIKE '%${num}%${q.core}%'`,outFields:'PAMS_PIN,PROP_LOC,PROP_CLASS,COUNTY,MUN_NAME,LAND_VAL,IMPRVT_VAL,LAST_YR_TX,BLDG_DESC,LAND_DESC,SALE_PRICE,DEED_DATE,Shape__Area',returnGeometry:'false',returnCentroid:'true',outSR:'4326',resultRecordCount:'400',f:'json'};
+ const res=m?await m.callTool('Zapier','webhooks_by_zapier_get',{url,data,output_hint:'return the complete raw response including every feature with all attributes and centroid'}):{payload:await fetch(url+'?'+new URLSearchParams(data)).then(x=>x.json()).catch(()=>{throw{code:'none'}})};
+ const f=feats(res.payload)||(res.result?.content||res.content||[]).map(c=>feats(c.text)).find(Boolean);if(!f)throw{code:'shape'};return f.map(x=>({...x.attributes,lon:x.centroid?.x,lat:x.centroid?.y})).filter(a=>base(a.MUN_NAME)==q.town||a.MUN_NAME==q.town)}
+let turn=0,HITS=[];
+async function go(){const me=++turn,say=t=>{if(me==turn)$('msg').textContent=t};$('hits').innerHTML='';const q=parse($('addr').value);if(!q)return say('Type a house number, street and town, like 509 E Grant Ave, Roselle Park.');
+ say('Looking it up…');let rows=[],err='',found={exact:false,list:[]};
+ if(q.town=='ELIZABETH'){rows=await local();found=pickOut(rows,q)}
+ if(!found.exact)try{const more=pickOut(await live(q),q);if(more.exact||!found.list.length)found=more}catch(e){err=e?.code||'fail'}
+ if(me!=turn)return;const where=nice(q.town)+(q.guess?' (add a town to search elsewhere)':'');HITS=found.list;
+ if(found.exact&&HITS.length==1){load(prop(HITS[0]));return}
+ if(HITS.length){say(found.exact?'More than one lot matches. Pick one.':`No exact match in ${where}. These are the closest numbers on that street.`);$('hits').innerHTML=HITS.map((a,i)=>`<button type="button" data-i="${i}">${esc(nice(a.PROP_LOC))}, ${esc(nice(a.MUN_NAME))}<br><small style="color:inherit">${esc(KIND[a.PROP_CLASS]||a.PROP_CLASS)}</small></button>`).join('');return}
+ say(err=='none'?'The state records could not be reached from this view. Elizabeth business and vacant lots still work here.':err=='shape'?'The state records answered in a form this page could not read. Try again.':err?'The live lookup did not go through. Allow Zapier if Claude asks, then try again.':`Nothing found in ${where}. Check the spelling and the town.`)}
+$('ff').onsubmit=e=>{e.preventDefault();go()};
+$('hits').onclick=e=>{const b=e.target.closest('[data-i]');if(b)load(prop(HITS[+b.dataset.i]))};
+$('seen').onclick=e=>{const b=e.target.closest('[data-i]');if(b)load([HOME,...SEEN][+b.dataset.i])};
+seen();facts();main();near();
+local().then(L=>{if(L.length){ROWS=L.map((a,i)=>({id:a.PROP_LOC+'|'+i,a}));selC=null;city()}});let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!=W){W=innerWidth;city()}});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

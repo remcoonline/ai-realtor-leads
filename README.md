@@ -18,3 +18,8 @@ Static lead-order form for realtors (moved from Replit to Vercel, Dec 2026).
 The aileadfinders.com homepage loads this file from its Footer Tracking code:
 `<script src="https://ai-realtor-leads.vercel.app/brain-flow.js" defer></script>`
 Edit this file to change the animation. Delete that line on the site to remove it.
+
+## Property research (`property-research/`)
+- https://ai-realtor-leads.vercel.app/property-research
+- Address bar looks up any New Jersey lot in the state parcel file; the city search covers Elizabeth lots saved in `parcels.csv`.
+- Plan layouts, costs and formulas are in `model.js`. Hidden from search engines (`noindex`), but anyone with the link can open it.
