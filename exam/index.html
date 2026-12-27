@@ -19,6 +19,7 @@ button.go{background:var(--blue);color:var(--on);border-color:var(--blue);font-w
 </style></head><body>
 <header><div><h1>Daily adjuster exam</h1><p id="sub"></p></div></header>
 <main>
+<div class="card" id="test" hidden><h2>Test link opened</h2><p id="tstat" role="status">Recording your click…</p></div>
 <div class="card" id="who" hidden><h2>This link is missing your personal code</h2><p>You can still practice. To get credit for today, open the link in your own email or text.</p></div>
 <div class="card" id="quiz"><div class="row" style="justify-content:space-between"><span id="pos"></span><span class="row"><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></span></div><div class="bar"><i id="prog"></i></div>
 <div id="qt"></div><div class="row" id="voice" style="margin-bottom:18px"><button id="read">Read it to me</button><button id="stop">Stop voice</button></div>
@@ -64,4 +65,7 @@ $('next').onclick=()=>{st.run.i++;hush();save();draw();scrollTo(0,0)};$('stop').
 $('read').onclick=()=>{const id=st.run.ids[st.run.i],B=[...document.querySelectorAll('.pick')];speak([[Q[id][1],$('qt')],...order(id).map((o,k)=>['Choice '+(k+1)+'. '+Q[id][2+o]+'.',B[k]])])};
 $('small').onclick=()=>{st.fs=Math.max(16,st.fs-2);save();draw()};$('big').onclick=()=>{st.fs=Math.min(30,st.fs+2);save();draw()};
 draw();
+// Test emails carry ?t=<number>. Opening one records the click, so the reminder can be tested without finishing an exam.
+const TT=(new URLSearchParams(location.search).get('t')||'').replace(/[^0-9]/g,'').slice(0,14);
+if(P&&TT){$('test').hidden=false;fetch(HOOK,{method:'POST',body:new URLSearchParams({p:P,test:TT}),keepalive:true}).then(x=>{if(!x.ok)throw 0;$('tstat').textContent='Done. Your click was recorded.'}).catch(()=>{$('tstat').textContent='Your click was not recorded. Reload this page.'})}
 }</script></body></html>
