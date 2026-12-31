@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick your website design | AI Lead Finders</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#000723;--panel:#0A1A44;--line:#1C3A7A;--cyan:#38D6FF;--gold:#FCBF49;--ink:#1A1200;--text:#fff;--muted:#B4C4EE}
+*{box-sizing:border-box;margin:0}
+body{background:var(--navy);color:var(--text);font:400 17px/1.5 Roboto,system-ui,sans-serif;min-height:100vh}
+a{color:var(--cyan)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1080px;margin:auto;padding:16px 20px}
+.brand{font-weight:900;font-size:18px;color:#fff;text-decoration:none}
+.lang{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lang button{min-width:48px;height:44px;border:0;background:none;color:var(--muted);font:500 15px Roboto,sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--panel);color:#fff}
+main{max-width:1080px;margin:auto;padding:20px 20px 56px;display:grid;gap:32px}
+h1{font-weight:900;font-size:clamp(36px,8vw,58px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.sub{font-size:19px;color:var(--muted);margin-top:16px;max-width:34em}
+form,.done{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+label.f{display:block;font-weight:500;font-size:15px;margin-bottom:14px}
+input[type=text],input[type=email],input[type=tel]{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;border-radius:12px;border:1px solid #45629F;background:#06123A;color:#fff;font:400 17px Roboto,sans-serif}
+input:focus-visible,button:focus-visible,a:focus-visible,.pick label:focus-within{outline:3px solid var(--cyan);outline-offset:2px}
+fieldset{border:0;padding:0;margin-bottom:18px}
+legend{font-weight:900;font-size:22px;line-height:1.2;margin-bottom:12px;padding:0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick label{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:1px solid #45629F;border-radius:12px;background:#06123A;font-weight:500;cursor:pointer}
+.pick label:has(:checked){border-color:var(--gold);color:var(--gold)}
+.pick input{width:20px;height:20px;flex:none;accent-color:var(--gold)}
+.ok{display:flex;gap:12px;font-size:14px;line-height:1.45;color:var(--muted);margin:4px 0 18px}
+.ok input{width:22px;height:22px;flex:none;accent-color:var(--gold)}
+.go{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--gold);color:var(--ink);font:900 19px Roboto,sans-serif;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.err{color:#FFB199;font-weight:500;margin-top:12px}.err:empty{display:none}
+.fine{font-size:13px;color:var(--muted);margin-top:14px}
+.hp{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);padding:20px;text-align:center;font-size:14px;color:var(--muted)}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr;align-items:center;gap:56px;padding-top:24px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://aileadfinders.com">AI Lead Finders</a>
+  <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-l="en" aria-label="English">EN</button><button type="button" data-l="es" aria-label="Español">ES</button></div>
+</header>
+<main>
+  <div><h1 data-t="h1"></h1><p class="sub" data-t="sub"></p></div>
+  <form id="f" novalidate>
+    <fieldset><legend data-t="pick"></legend><div class="pick">
+      <label><input type="radio" name="choice" value="Design 1"><span data-t="d1"></span></label>
+      <label><input type="radio" name="choice" value="Design 2"><span data-t="d2"></span></label>
+      <label><input type="radio" name="choice" value="Design 3"><span data-t="d3"></span></label>
+      <label><input type="radio" name="choice" value="Question"><span data-t="q"></span></label>
+    </div></fieldset>
+    <label class="f"><span data-t="name"></span><input type="text" name="name" autocomplete="name"></label>
+    <label class="f"><span data-t="biz"></span><input type="text" name="business" autocomplete="organization"></label>
+    <label class="f"><span data-t="email"></span><input type="email" name="email" autocomplete="email"></label>
+    <label class="f"><span data-t="phone"></span><input type="tel" name="phone" autocomplete="tel"></label>
+    <label class="ok"><input type="checkbox" name="sms"><span data-t="sms"></span></label>
+    <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="go" data-t="cta"></button>
+    <p class="err" role="alert"></p>
+    <p class="fine"><span data-t="fine"></span> <a href="https://aileadfinders.com/privacy-policy" target="_blank" rel="noopener" data-t="priv"></a> · <a href="https://aileadfinders.com/terms-and-conditions" target="_blank" rel="noopener" data-t="terms"></a></p>
+  </form>
+  <section class="done" id="done" hidden tabindex="-1"><h1 data-t="th"></h1><p class="sub" data-t="ts"></p></section>
+</main>
+<footer>AI Lead Finders · <a href="tel:+19083329330">908-332-9330</a> · <a href="mailto:sales@aileadfinders.com">sales@aileadfinders.com</a></footer>
+<script>
+// Empty = the form is not live: it saves nothing and asks people to email or call.
+// Use a NEW GoHighLevel webhook. The Lead Request Portal one sends its own auto-replies.
+const WEBHOOK = '';
+const T = {
+en:{title:'Pick your website design | AI Lead Finders',h1:'Which design fits your business?',sub:'Pick one from our email, or ask a question. There is nothing to pay on this page.',pick:'Your choice',d1:'Design 1',d2:'Design 2',d3:'Design 3',q:'I have a question',name:'Your name',biz:'Business name',email:'Email',phone:'Cell phone (optional)',
+sms:'Yes, AI Lead Finders may text me about my website request and its services at the number above, including by automated messages. Consent is not a condition of any purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.',
+cta:'Send my choice',busy:'Sending…',fine:'We use your details to answer this request.',priv:'Privacy Policy',terms:'Terms',
+e0:'Please pick a design, or choose “I have a question”.',e1:'Please fill in your name, business and email.',e2:'That email does not look right. Please check it.',e3:'To get texts, please add your cell phone.',e4:'That did not go through. Please email sales@aileadfinders.com or call 908-332-9330.',
+th:'Thank you. We got it.',ts:'We will reply by email.'},
+es:{title:'Elige el diseño de tu sitio web | AI Lead Finders',h1:'¿Qué diseño le queda mejor a tu negocio?',sub:'Elige uno de los que te enviamos por correo o haz una pregunta. En esta página no se paga nada.',pick:'Tu elección',d1:'Diseño 1',d2:'Diseño 2',d3:'Diseño 3',q:'Tengo una pregunta',name:'Tu nombre',biz:'Nombre del negocio',email:'Correo electrónico',phone:'Celular (opcional)',
+sms:'Sí, AI Lead Finders puede enviarme mensajes de texto sobre mi solicitud de sitio web y sus servicios al número de arriba, incluso con mensajes automáticos. Aceptar no es condición para comprar. La frecuencia de los mensajes varía. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar o HELP para ayuda.',
+cta:'Enviar mi elección',busy:'Enviando…',fine:'Usamos tus datos para responder a esta solicitud.',priv:'Política de privacidad',terms:'Términos',
+e0:'Elige un diseño o marca “Tengo una pregunta”.',e1:'Escribe tu nombre, negocio y correo.',e2:'Ese correo no parece correcto. Revísalo.',e3:'Para recibir mensajes, agrega tu celular.',e4:'No se pudo enviar. Escribe a sales@aileadfinders.com o llama al 908-332-9330.',
+th:'Gracias. Ya lo recibimos.',ts:'Te responderemos por correo.'}};
+const $ = s => document.querySelector(s), form = $('#f'), btn = form.querySelector('.go'), err = $('.err');
+let lang = new URLSearchParams(location.search).get('lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en');
+if (!Object.hasOwn(T, lang)) lang = 'en';
+function draw() {
+  document.documentElement.lang = lang; document.title = T[lang].title; err.textContent = '';
+  document.querySelectorAll('[data-t]').forEach(n => n.textContent = T[lang][n.dataset.t]);
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+}
+document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lang = b.dataset.l; draw(); });
+function thanks() { form.hidden = true; $('#done').hidden = false; $('#done').focus(); }
+form.onsubmit = async e => {
+  e.preventDefault(); if (btn.disabled) return;
+  const d = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()])), sms = form.sms.checked;
+  const bad = !d.choice ? 'e0' : !d.name || !d.business || !d.email ? 'e1' : !/^\S+@\S+\.\S+$/.test(d.email) ? 'e2' : sms && d.phone.replace(/\D/g, '').length < 10 ? 'e3' : '';
+  err.textContent = bad ? T[lang][bad] : ''; if (bad) return;
+  if (d.website) return thanks(); // bot trap
+  if (!WEBHOOK) { err.textContent = T[lang].e4; return; }
+  btn.disabled = true; btn.textContent = T[lang].busy;
+  const [first, ...rest] = d.name.split(/\s+/);
+  try {
+    // no-cors: the browser can't see the answer, only whether the request left.
+    await fetch(WEBHOOK, {method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({
+      full_name: d.name, first_name: first, last_name: rest.join(' '), email: d.email, phone: d.phone, company_name: d.business,
+      design_choice: d.choice, text_consent: sms ? 'YES' : 'NO', consent_text: sms ? T[lang].sms : '', consent_at: sms ? new Date().toISOString() : '',
+      page_url: location.origin + location.pathname, language: lang, source: 'Website Review'})});
+    thanks();
+  } catch { err.textContent = T[lang].e4; }
+  btn.disabled = false; btn.textContent = T[lang].cta;
+};
+draw();
+</script>
+</body>
+</html>
